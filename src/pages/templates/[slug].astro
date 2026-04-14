@@ -1,0 +1,236 @@
+---
+import ParamPanel from '../../components/ParamPanel.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+import templates from '../../data/templates.json';
+import '../../styles/global.css';
+
+export function getStaticPaths() {
+  return templates.map(t => ({
+    params: { slug: t.slug },
+    props: t,
+  }));
+}
+
+const template = Astro.props;
+---
+
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{template.name} — Motion FX</title>
+</head>
+<body>
+  <header class="detail-header">
+    <a href="/" class="back-link">&larr; GALLERY</a>
+    <div class="detail-title-group">
+      <h1 class="detail-name">{template.name}</h1>
+      <span class="detail-name-en">{template.nameEn}</span>
+    </div>
+    <div class="detail-meta">
+      <span class="detail-id">#{template.id}</span>
+      <div class="detail-tags">
+        {template.category.map((cat: string) => <span class="tag">{cat}</span>)}
+      </div>
+    </div>
+  </header>
+
+  <section class="preview-section">
+    <iframe
+      id="previewFrame"
+      src={template.htmlFile}
+      class="preview-iframe"
+      frameborder="0"
+    ></iframe>
+    <div class="preview-hint" id="previewHint">
+      <span>H: hide controls</span>
+      <span>Space: replay</span>
+    </div>
+  </section>
+
+  <ParamPanel params={template.params} />
+
+  <CodeBlock htmlFile={template.htmlFile} />
+
+  <script define:vars={{ templateParams: template.params, htmlFile: template.htmlFile }}>
+    window.__templateParams = templateParams;
+    window.__htmlFile = htmlFile;
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const iframe = document.getElementById('previewFrame') as HTMLIFrameElement;
+      const params: Record<string, any> = {};
+      const templateParams = (window as any).__templateParams;
+      const htmlFile = (window as any).__htmlFile;
+
+      // Initialize params from defaults
+      templateParams.forEach((p: any) => {
+        params[p.key] = p.default;
+      });
+
+      // Load source code
+      try {
+        const resp = await fetch(htmlFile);
+        const code = await resp.text();
+        const codeEl = document.getElementById('codeContent');
+        if (codeEl) {
+          codeEl.textContent = code;
+        }
+      } catch (e) {
+        console.error('Failed to load source code', e);
+      }
+
+      // Send params to iframe
+      function sendParams() {
+        iframe.contentWindow?.postMessage({
+          type: 'UPDATE_PARAMS',
+          params: { ...params }
+        }, '*');
+      }
+
+      // Listen to parameter changes
+      document.querySelectorAll('.param-input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const key = (e.target as HTMLInputElement).dataset.key!;
+          params[key] = (e.target as HTMLInputElement).value;
+          sendParams();
+        });
+      });
+
+      document.querySelectorAll('.param-color').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const key = (e.target as HTMLInputElement).dataset.key!;
+          const val = (e.target as HTMLInputElement).value;
+          params[key] = val;
+          const valSpan = (e.target as HTMLElement).parentElement?.querySelector('.param-color-val');
+          if (valSpan) valSpan.textContent = val;
+          sendParams();
+        });
+      });
+
+      document.querySelectorAll('.param-range').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const key = (e.target as HTMLInputElement).dataset.key!;
+          const val = (e.target as HTMLInputElement).value;
+          params[key] = Number(val);
+          const valSpan = (e.target as HTMLElement).parentElement?.querySelector('.param-range-val');
+          if (valSpan) valSpan.textContent = val;
+          sendParams();
+        });
+      });
+
+      // Reset button
+      document.getElementById('resetBtn')?.addEventListener('click', () => {
+        templateParams.forEach((p: any) => {
+          params[p.key] = p.default;
+          const el = document.querySelector(`[data-key="${p.key}"]`) as HTMLInputElement;
+          if (el) {
+            el.value = String(p.default);
+            if (p.type === 'color') {
+              const valSpan = el.parentElement?.querySelector('.param-color-val');
+              if (valSpan) valSpan.textContent = String(p.default);
+            }
+            if (p.type === 'range') {
+              const valSpan = el.parentElement?.querySelector('.param-range-val');
+              if (valSpan) valSpan.textContent = String(p.default);
+            }
+          }
+        });
+        sendParams();
+      });
+
+      // Copy button
+      document.getElementById('copyBtn')?.addEventListener('click', () => {
+        const code = document.getElementById('codeContent')?.textContent || '';
+        navigator.clipboard.writeText(code).then(() => {
+          const btn = document.getElementById('copyBtn')!;
+          btn.textContent = 'COPIED ✓';
+          setTimeout(() => { btn.textContent = 'COPY'; }, 2000);
+        });
+      });
+    });
+  </script>
+
+  <style>
+    .detail-header {
+      padding: 24px 40px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 2px;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+    }
+
+    .detail-title-group {
+      flex: 1;
+    }
+
+    .detail-name {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .detail-name-en {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .detail-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .detail-id {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    .detail-tags {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preview-section {
+      position: relative;
+      background: #000;
+    }
+
+    .preview-iframe {
+      width: 100%;
+      height: 60vh;
+      display: block;
+      border: none;
+      background: #000;
+    }
+
+    .preview-hint {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.2);
+      z-index: 10;
+    }
+  </style>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRT Title</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 99;
+    animation: noiseShift 0.1s steps(3) infinite;
+  }
+
+  @keyframes noiseShift {
+    0% { transform: translate(0, 0); }
+    33% { transform: translate(-2px, 1px); }
+    66% { transform: translate(1px, -1px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  .container {
+    text-align: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  .main-title {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 900;
+    font-size: 72px;
+    color: #fff;
+    letter-spacing: 6px;
+    position: relative;
+    opacity: 0;
+  }
+
+  .main-title.visible {
+    opacity: 1;
+    animation: crtFlicker 0.15s ease-out;
+  }
+
+  .main-title .glitch {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .main-title .glitch-r {
+    color: #ff0040;
+    animation: glitchR 3s infinite;
+  }
+
+  .main-title .glitch-b {
+    color: #00d4ff;
+    animation: glitchB 3s infinite;
+  }
+
+  @keyframes glitchR {
+    0%, 92%, 100% { opacity: 0; transform: translate(0); }
+    93% { opacity: 0.7; transform: translate(3px, -1px); }
+    94% { opacity: 0; }
+    96% { opacity: 0.5; transform: translate(-2px, 1px); }
+    97% { opacity: 0; }
+  }
+
+  @keyframes glitchB {
+    0%, 91%, 100% { opacity: 0; transform: translate(0); }
+    92% { opacity: 0.7; transform: translate(-3px, 1px); }
+    93.5% { opacity: 0; }
+    95% { opacity: 0.5; transform: translate(2px, -1px); }
+    96% { opacity: 0; }
+  }
+
+  @keyframes crtFlicker {
+    0% { opacity: 0; transform: scaleY(0.01); }
+    40% { opacity: 1; transform: scaleY(1.05); }
+    60% { transform: scaleY(0.98); }
+    100% { transform: scaleY(1); }
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    color: rgba(0, 212, 255, 0.7);
+    letter-spacing: 8px;
+    margin-top: 24px;
+    opacity: 0;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+  }
+
+  .subtitle.visible {
+    opacity: 1;
+    animation: fadeUp 0.5s ease-out;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .line-accent {
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00FF9C, transparent);
+    margin: 20px auto 0;
+    box-shadow: 0 0 10px rgba(0, 255, 156, 0.5);
+    transition: width 0.6s ease-out;
+  }
+
+  .line-accent.visible {
+    width: 300px;
+  }
+
+  .ui-hint {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.25);
+    z-index: 200;
+  }
+</style>
+</head>
+<body>
+  <div class="scanlines" id="scanlines"></div>
+  <div class="noise"></div>
+
+  <div class="container">
+    <div class="main-title" id="mainTitle">
+      <span id="titleText">MOTION FX</span>
+      <span class="glitch glitch-r" id="glitchR">MOTION FX</span>
+      <span class="glitch glitch-b" id="glitchB">MOTION FX</span>
+    </div>
+    <div class="line-accent" id="lineAccent"></div>
+    <div class="subtitle" id="subtitleEl">TEMPLATE LIBRARY v1.0</div>
+  </div>
+  <div class="ui-hint" id="uiHint">H: toggle UI &nbsp; Space: replay</div>
+
+<script>
+  let params = {
+    title: 'MOTION FX',
+    subtitle: 'TEMPLATE LIBRARY v1.0',
+    scanlineIntensity: 5
+  };
+
+  let uiVisible = true;
+
+  function updateScanlines() {
+    const el = document.getElementById('scanlines');
+    const opacity = params.scanlineIntensity * 0.01;
+    el.style.background = `repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,156,${opacity}) 2px, rgba(0,255,156,${opacity}) 4px)`;
+  }
+
+  function replay() {
+    const title = document.getElementById('mainTitle');
+    const subtitle = document.getElementById('subtitleEl');
+    const line = document.getElementById('lineAccent');
+
+    // Update text
+    document.getElementById('titleText').textContent = params.title;
+    document.getElementById('glitchR').textContent = params.title;
+    document.getElementById('glitchB').textContent = params.title;
+    subtitle.textContent = params.subtitle;
+
+    // Reset
+    title.classList.remove('visible');
+    subtitle.classList.remove('visible');
+    line.classList.remove('visible');
+
+    updateScanlines();
+
+    // Sequence
+    setTimeout(() => {
+      title.classList.add('visible');
+    }, 300);
+
+    setTimeout(() => {
+      line.classList.add('visible');
+    }, 600);
+
+    setTimeout(() => {
+      subtitle.classList.add('visible');
+    }, 900);
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.data.type === 'UPDATE_PARAMS') {
+      Object.assign(params, e.data.params);
+      if (e.data.params.scanlineIntensity) params.scanlineIntensity = parseInt(params.scanlineIntensity);
+      replay();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'h' || e.key === 'H') {
+      uiVisible = !uiVisible;
+      document.getElementById('uiHint').style.display = uiVisible ? 'block' : 'none';
+    }
+    if (e.code === 'Space') {
+      e.preventDefault();
+      replay();
+    }
+  });
+
+  replay();
+</script>
+</body>
+</html>

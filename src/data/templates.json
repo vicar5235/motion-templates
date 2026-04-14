@@ -1,0 +1,50 @@
+[
+  {
+    "id": "001",
+    "slug": "typewriter-price",
+    "name": "打字机价格显示",
+    "nameEn": "Typewriter Price",
+    "category": ["打字机", "价格卡片"],
+    "thumbnail": "/thumbnails/typewriter-price.png",
+    "htmlFile": "/animations/typewriter-price.html",
+    "params": [
+      { "key": "text", "label": "显示文字", "type": "text", "default": "¥2,999" },
+      { "key": "color", "label": "主色", "type": "color", "default": "#00FF9C" },
+      { "key": "speed", "label": "速度", "type": "range", "min": 1, "max": 10, "default": 5 }
+    ],
+    "free": true,
+    "createdAt": "2026-04-14"
+  },
+  {
+    "id": "002",
+    "slug": "price-chart",
+    "name": "数据折线图",
+    "nameEn": "Price Chart",
+    "category": ["数据图表"],
+    "thumbnail": "/thumbnails/price-chart.png",
+    "htmlFile": "/animations/price-chart.html",
+    "params": [
+      { "key": "title", "label": "标题", "type": "text", "default": "价格走势" },
+      { "key": "points", "label": "数据点数量", "type": "range", "min": 4, "max": 24, "default": 12 },
+      { "key": "color", "label": "线条颜色", "type": "color", "default": "#00FF9C" }
+    ],
+    "free": true,
+    "createdAt": "2026-04-14"
+  },
+  {
+    "id": "003",
+    "slug": "crt-title",
+    "name": "CRT 扫描标题",
+    "nameEn": "CRT Title",
+    "category": ["CRT风格", "打字机"],
+    "thumbnail": "/thumbnails/crt-title.png",
+    "htmlFile": "/animations/crt-title.html",
+    "params": [
+      { "key": "title", "label": "标题文字", "type": "text", "default": "MOTION FX" },
+      { "key": "subtitle", "label": "副标题", "type": "text", "default": "TEMPLATE LIBRARY v1.0" },
+      { "key": "scanlineIntensity", "label": "扫描线强度", "type": "range", "min": 0, "max": 10, "default": 5 }
+    ],
+    "free": true,
+    "createdAt": "2026-04-14"
+  }
+]

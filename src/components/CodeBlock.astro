@@ -1,0 +1,64 @@
+---
+interface Props {
+  htmlFile: string;
+}
+
+const { htmlFile } = Astro.props;
+---
+
+<div class="code-section">
+  <div class="code-header">
+    <span class="code-title">SOURCE CODE</span>
+    <button class="btn" id="copyBtn">COPY</button>
+  </div>
+  <pre class="code-block"><code id="codeContent">Loading...</code></pre>
+</div>
+
+<script define:vars={{ htmlFile }}>
+  window.__htmlFile = htmlFile;
+</script>
+
+<style>
+  .code-section {
+    padding: 24px 40px 40px;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .code-title {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 3px;
+  }
+
+  .code-block {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 2px;
+    padding: 20px;
+    overflow-x: auto;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  .code-block code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.7);
+    white-space: pre;
+    tab-size: 2;
+  }
+
+  /* Basic syntax highlighting via CSS */
+  .code-block .hl-tag { color: #00D4FF; }
+  .code-block .hl-attr { color: #00FF9C; }
+  .code-block .hl-str { color: #FFD700; }
+  .code-block .hl-comment { color: rgba(255, 255, 255, 0.25); font-style: italic; }
+</style>
